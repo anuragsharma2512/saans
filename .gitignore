@@ -1,0 +1,30 @@
+# Python & virtual environments
+.venv/
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node & Next.js
+node_modules/
+frontend/node_modules/
+.next/
+frontend/.next/
+out/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+
+# AWS SAM build artifacts
+.aws-sam/
+backend/.aws-sam/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/

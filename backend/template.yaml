@@ -1,0 +1,69 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Saans - Exposure-dose departure optimizer backend (FastAPI + Mangum on AWS Lambda)
+
+Parameters:
+  AllowedOrigins:
+    Type: String
+    Default: http://localhost:3000
+    Description: Comma-separated allowed CORS origins (replace with Amplify domain after frontend deployment; never use *).
+
+Globals:
+  Function:
+    Timeout: 20
+    MemorySize: 256
+    Runtime: python3.13
+
+Resources:
+  SaansHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - http://localhost:3000
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+
+  SaansApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: main.handler
+      Description: Saans FastAPI backend via Mangum
+      Environment:
+        Variables:
+          ALLOWED_ORIGINS: !Ref AllowedOrigins
+      Events:
+        HealthCheck:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref SaansHttpApi
+            Path: /health
+            Method: GET
+        Recommend:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref SaansHttpApi
+            Path: /recommend
+            Method: POST
+        RouteRecommend:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref SaansHttpApi
+            Path: /route-recommend
+            Method: POST
+        Geocode:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref SaansHttpApi
+            Path: /geocode
+            Method: GET
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for the Saans API Gateway HTTP API (no trailing slash)
+    Value: !Sub "https://${SaansHttpApi}.execute-api.${AWS::Region}.amazonaws.com"
